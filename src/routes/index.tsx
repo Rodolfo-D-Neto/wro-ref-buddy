@@ -211,6 +211,7 @@ function AuxTimer({
 /* ---------------------------------------------------------------- */
 function TeamScore({
   name,
+  color,
   orange,
   purple,
   setOrange,
@@ -218,6 +219,7 @@ function TeamScore({
   isLeading,
 }: {
   name: string;
+  color: string;
   orange: number;
   purple: number;
   setOrange: (n: number) => void;
@@ -265,7 +267,13 @@ function TeamScore({
         isLeading ? "border-success bg-success/10" : "border-border bg-card"
       }`}
     >
-      <h3 className="text-center text-lg font-black uppercase tracking-widest">{name}</h3>
+      <h3 className="flex items-center justify-center gap-2 text-center text-lg font-black uppercase tracking-widest">
+        <span
+          className="h-4 w-4 shrink-0 rounded-full border border-border"
+          style={{ backgroundColor: color }}
+        />
+        {name}
+      </h3>
       <p className="timer-digits mt-1 text-center text-5xl font-black">{total}</p>
       <p className="mb-3 text-center text-xs font-semibold uppercase text-muted-foreground">
         {isLeading ? "Liderando (menor pontuação)" : "Pontuação total"}
@@ -285,6 +293,64 @@ function TeamScore({
           tone="purple"
           points="−2 cada"
         />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Equipes e histórico de partidas                                   */
+/* ---------------------------------------------------------------- */
+export type Team = { name: string; color: string };
+
+export type MatchRecord = {
+  id: string;
+  round: number;
+  time: string;
+  aName: string;
+  aColor: string;
+  aTotal: number;
+  bName: string;
+  bColor: string;
+  bTotal: number;
+  winner: string;
+};
+
+const TEAM_COLORS = ["#f97316", "#22d3ee", "#22c55e", "#a855f7", "#facc15", "#ef4444"];
+
+function TeamSetup({
+  label,
+  team,
+  onChange,
+}: {
+  label: string;
+  team: Team;
+  onChange: (t: Team) => void;
+}) {
+  return (
+    <div className="rounded-2xl border border-border bg-secondary/40 p-3">
+      <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+        {label}
+      </label>
+      <input
+        value={team.name}
+        onChange={(e) => onChange({ ...team, name: e.target.value })}
+        placeholder="Nome da equipe"
+        className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-lg font-bold text-foreground outline-none focus:border-primary"
+      />
+      <div className="mt-3 flex flex-wrap gap-2">
+        {TEAM_COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-label={`Cor ${c}`}
+            onClick={() => onChange({ ...team, color: c })}
+            className={`h-9 w-9 rounded-full border-2 transition-transform active:scale-95 ${
+              team.color === c ? "border-foreground scale-110" : "border-border"
+            }`}
+            style={{ backgroundColor: c }}
+          />
+        ))}
       </div>
     </div>
   );
@@ -370,7 +436,8 @@ function JudgePanel() {
 
   const resetTimer = () => {
     setRunning(false);
-    setRemaining(duration ?? 0);
+    setDuration(null);
+    setRemaining(0);
     alerts.current = { ten: false, thirty: false };
     setOrangeRuleActive(false);
     setFlash(null);
@@ -394,6 +461,44 @@ function JudgePanel() {
   const [bPurple, setBPurple] = useState(0);
   const totalA = aOrange - 2 * aPurple;
   const totalB = bOrange - 2 * bPurple;
+
+  /* --- Equipes --- */
+  const [teamA, setTeamA] = useState<Team>({ name: "Equipe A", color: "#f97316" });
+  const [teamB, setTeamB] = useState<Team>({ name: "Equipe B", color: "#a855f7" });
+
+  /* --- Histórico de partidas --- */
+  const [matches, setMatches] = useState<MatchRecord[]>([]);
+
+  const resetScore = () => {
+    setAOrange(0);
+    setAPurple(0);
+    setBOrange(0);
+    setBPurple(0);
+  };
+
+  const finishMatch = () => {
+    const now = new Date();
+    const winner =
+      totalA === totalB ? "empate" : totalA < totalB ? teamA.name || "Equipe A" : teamB.name || "Equipe B";
+    setMatches((prev) => [
+      {
+        id: `${now.getTime()}`,
+        round: prev.length + 1,
+        time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+        aName: teamA.name || "Equipe A",
+        aColor: teamA.color,
+        aTotal: totalA,
+        bName: teamB.name || "Equipe B",
+        bColor: teamB.color,
+        bTotal: totalB,
+        winner,
+      },
+      ...prev,
+    ]);
+    beep(900, 0.2, 2);
+    resetScore();
+  };
+
 
   /* --- Sorteio --- */
   const [current, setCurrent] = useState<Draw | null>(null);
@@ -436,10 +541,18 @@ function JudgePanel() {
       </header>
 
       <div className="mx-auto max-w-3xl space-y-4 p-4">
+        {/* 0. Cadastro de equipes */}
+        <Card title="Equipes">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <TeamSetup label="Equipe 1" team={teamA} onChange={setTeamA} />
+            <TeamSetup label="Equipe 2" team={teamB} onChange={setTeamB} />
+          </div>
+        </Card>
+
         {/* 1. Cronômetro principal */}
         <Card title="Cronômetro da Partida" accent="orange">
           <p className="timer-digits text-center text-7xl font-black leading-none sm:text-8xl">
-            {duration === null ? "--:--" : fmt(remaining)}
+            {duration === null ? "00:00" : fmt(remaining)}
           </p>
           <p className="mt-2 text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground">
             {duration === null
@@ -509,7 +622,8 @@ function JudgePanel() {
         <Card title="Placar (vence a menor pontuação)">
           <div className="grid gap-3 sm:grid-cols-2">
             <TeamScore
-              name="Equipe A"
+              name={teamA.name}
+              color={teamA.color}
               orange={aOrange}
               purple={aPurple}
               setOrange={setAOrange}
@@ -517,7 +631,8 @@ function JudgePanel() {
               isLeading={totalA < totalB}
             />
             <TeamScore
-              name="Equipe B"
+              name={teamB.name}
+              color={teamB.color}
               orange={bOrange}
               purple={bPurple}
               setOrange={setBOrange}
@@ -525,19 +640,60 @@ function JudgePanel() {
               isLeading={totalB < totalA}
             />
           </div>
-          <BigButton
-            tone="neutral"
-            className="mt-3 w-full"
-            onClick={() => {
-              setAOrange(0);
-              setAPurple(0);
-              setBOrange(0);
-              setBPurple(0);
-            }}
-          >
-            Zerar Placar
-          </BigButton>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <BigButton tone="success" onClick={finishMatch}>
+              Finalizar Partida
+            </BigButton>
+            <BigButton tone="neutral" onClick={resetScore}>
+              Zerar Placar
+            </BigButton>
+          </div>
         </Card>
+
+        {/* 3b. Histórico de partidas */}
+        <Card title="Histórico de Partidas" accent="purple">
+          {matches.length === 0 ? (
+            <p className="text-center text-sm text-muted-foreground">
+              Nenhuma partida registrada ainda.
+            </p>
+          ) : (
+            <ul className="max-h-80 space-y-2 overflow-y-auto pr-1">
+              {matches.map((m) => (
+                <li key={m.id} className="rounded-xl border border-border bg-secondary/30 p-3">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                    <span>Rodada {m.round}</span>
+                    <span className="ml-auto timer-digits">{m.time}</span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-sm font-bold">
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="h-3 w-3 rounded-full border border-border"
+                        style={{ backgroundColor: m.aColor }}
+                      />
+                      {m.aName}: {m.aTotal}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="h-3 w-3 rounded-full border border-border"
+                        style={{ backgroundColor: m.bColor }}
+                      />
+                      {m.bName}: {m.bTotal}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-center text-base font-black uppercase text-success">
+                    {m.winner === "empate" ? "Empate" : `Vencedor: ${m.winner}`}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {matches.length > 0 && (
+            <BigButton tone="neutral" className="mt-3 w-full" onClick={() => setMatches([])}>
+              Limpar Histórico
+            </BigButton>
+          )}
+        </Card>
+
 
         {/* 4. Sorteio de mesa */}
         <Card title="Sorteio de Mesa (Regra 6.12)" accent="orange">
