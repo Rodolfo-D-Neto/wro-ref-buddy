@@ -267,7 +267,13 @@ function TeamScore({
         isLeading ? "border-success bg-success/10" : "border-border bg-card"
       }`}
     >
-      <h3 className="text-center text-lg font-black uppercase tracking-widest">{name}</h3>
+      <h3 className="flex items-center justify-center gap-2 text-center text-lg font-black uppercase tracking-widest">
+        <span
+          className="h-4 w-4 shrink-0 rounded-full border border-border"
+          style={{ backgroundColor: color }}
+        />
+        {name}
+      </h3>
       <p className="timer-digits mt-1 text-center text-5xl font-black">{total}</p>
       <p className="mb-3 text-center text-xs font-semibold uppercase text-muted-foreground">
         {isLeading ? "Liderando (menor pontuação)" : "Pontuação total"}
