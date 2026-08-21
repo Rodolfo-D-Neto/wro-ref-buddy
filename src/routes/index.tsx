@@ -541,6 +541,14 @@ function JudgePanel() {
       </header>
 
       <div className="mx-auto max-w-3xl space-y-4 p-4">
+        {/* 0. Cadastro de equipes */}
+        <Card title="Equipes">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <TeamSetup label="Equipe 1" team={teamA} onChange={setTeamA} />
+            <TeamSetup label="Equipe 2" team={teamB} onChange={setTeamB} />
+          </div>
+        </Card>
+
         {/* 1. Cronômetro principal */}
         <Card title="Cronômetro da Partida" accent="orange">
           <p className="timer-digits text-center text-7xl font-black leading-none sm:text-8xl">
