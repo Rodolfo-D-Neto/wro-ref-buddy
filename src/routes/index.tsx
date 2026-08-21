@@ -306,6 +306,7 @@ export type Team = { name: string; color: string };
 export type MatchRecord = {
   id: string;
   round: number;
+  game: number;
   time: string;
   aName: string;
   aColor: string;
@@ -469,6 +470,15 @@ function JudgePanel() {
   /* --- Histórico de partidas --- */
   const [matches, setMatches] = useState<MatchRecord[]>([]);
 
+  /* --- Série melhor de 3 --- */
+  const [series, setSeries] = useState<MatchRecord[]>([]);
+  const nameA = teamA.name || "Equipe A";
+  const nameB = teamB.name || "Equipe B";
+  const winsA = series.filter((m) => m.winner === m.aName).length;
+  const winsB = series.filter((m) => m.winner === m.bName).length;
+  const seriesDecided = winsA >= 2 || winsB >= 2 || series.length >= 3;
+  const seriesChampion = winsA >= 2 ? series[0]?.aName ?? nameA : winsB >= 2 ? series[0]?.bName ?? nameB : null;
+
   const resetScore = () => {
     setAOrange(0);
     setAPurple(0);
@@ -477,27 +487,33 @@ function JudgePanel() {
   };
 
   const finishMatch = () => {
+    if (seriesDecided) return;
     const now = new Date();
-    const winner =
-      totalA === totalB ? "empate" : totalA < totalB ? teamA.name || "Equipe A" : teamB.name || "Equipe B";
-    setMatches((prev) => [
-      {
-        id: `${now.getTime()}`,
-        round: prev.length + 1,
-        time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
-        aName: teamA.name || "Equipe A",
-        aColor: teamA.color,
-        aTotal: totalA,
-        bName: teamB.name || "Equipe B",
-        bColor: teamB.color,
-        bTotal: totalB,
-        winner,
-      },
-      ...prev,
-    ]);
+    const winner = totalA === totalB ? "empate" : totalA < totalB ? nameA : nameB;
+    const record: MatchRecord = {
+      id: `${now.getTime()}`,
+      round: matches.length + 1,
+      game: series.length + 1,
+      time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+      aName: nameA,
+      aColor: teamA.color,
+      aTotal: totalA,
+      bName: nameB,
+      bColor: teamB.color,
+      bTotal: totalB,
+      winner,
+    };
+    setMatches((prev) => [record, ...prev]);
+    setSeries((prev) => [...prev, record]);
     beep(900, 0.2, 2);
     resetScore();
   };
+
+  const newSeries = () => {
+    setSeries([]);
+    resetScore();
+  };
+
 
 
   /* --- Sorteio --- */
@@ -641,14 +657,96 @@ function JudgePanel() {
             />
           </div>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <BigButton tone="success" onClick={finishMatch}>
-              Finalizar Partida
+            <BigButton tone="success" onClick={finishMatch} disabled={seriesDecided}>
+              {seriesDecided ? "Série Encerrada" : `Finalizar Partida 0${series.length + 1}`}
             </BigButton>
             <BigButton tone="neutral" onClick={resetScore}>
               Zerar Placar
             </BigButton>
           </div>
         </Card>
+
+        {/* 3a. Série melhor de 3 */}
+        <Card title="Série — Melhor de 3" accent="orange">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-xl border border-border bg-secondary/40 p-3 text-center">
+              <p className="flex items-center justify-center gap-2 text-sm font-bold">
+                <span
+                  className="h-3 w-3 rounded-full border border-border"
+                  style={{ backgroundColor: teamA.color }}
+                />
+                {nameA}
+              </p>
+              <p className="timer-digits text-4xl font-black text-orange">{winsA}</p>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">vitórias</p>
+            </div>
+            <div className="rounded-xl border border-border bg-secondary/40 p-3 text-center">
+              <p className="flex items-center justify-center gap-2 text-sm font-bold">
+                <span
+                  className="h-3 w-3 rounded-full border border-border"
+                  style={{ backgroundColor: teamB.color }}
+                />
+                {nameB}
+              </p>
+              <p className="timer-digits text-4xl font-black text-purple">{winsB}</p>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground">vitórias</p>
+            </div>
+          </div>
+
+          <ul className="mt-3 space-y-2">
+            {[1, 2, 3].map((n) => {
+              const m = series[n - 1];
+              const discarded = !m && (winsA >= 2 || winsB >= 2);
+              return (
+                <li
+                  key={n}
+                  className={`flex items-center gap-3 rounded-xl border p-3 text-sm font-bold ${
+                    m
+                      ? "border-border bg-secondary/30"
+                      : discarded
+                        ? "border-dashed border-border bg-transparent opacity-50"
+                        : "border-dashed border-border bg-transparent"
+                  }`}
+                >
+                  <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                    Partida 0{n}
+                  </span>
+                  {m ? (
+                    <>
+                      <span className="timer-digits ml-auto text-muted-foreground">
+                        {m.aTotal} × {m.bTotal}
+                      </span>
+                      <span className="text-success">
+                        {m.winner === "empate" ? "Empate" : m.winner}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="ml-auto text-muted-foreground">
+                      {discarded ? "Descartada" : "Pendente"}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          {seriesChampion && (
+            <p className="mt-3 rounded-xl bg-success px-4 py-3 text-center text-lg font-black uppercase text-success-foreground">
+              Campeão da série: {seriesChampion}
+            </p>
+          )}
+          {!seriesChampion && series.length >= 3 && (
+            <p className="mt-3 text-center text-sm font-bold uppercase text-muted-foreground">
+              Série encerrada sem 2 vitórias
+            </p>
+          )}
+
+          <BigButton tone="neutral" className="mt-3 w-full" onClick={newSeries}>
+            Nova Série
+          </BigButton>
+        </Card>
+
+
 
         {/* 3b. Histórico de partidas */}
         <Card title="Histórico de Partidas" accent="purple">
@@ -661,7 +759,7 @@ function JudgePanel() {
               {matches.map((m) => (
                 <li key={m.id} className="rounded-xl border border-border bg-secondary/30 p-3">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                    <span>Rodada {m.round}</span>
+                    <span>Rodada {m.round} · Partida 0{m.game}</span>
                     <span className="ml-auto timer-digits">{m.time}</span>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2 text-sm font-bold">
