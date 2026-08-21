@@ -448,7 +448,7 @@ function JudgePanel() {
         {/* 1. Cronômetro principal */}
         <Card title="Cronômetro da Partida" accent="orange">
           <p className="timer-digits text-center text-7xl font-black leading-none sm:text-8xl">
-            {duration === null ? "--:--" : fmt(remaining)}
+            {duration === null ? "00:00" : fmt(remaining)}
           </p>
           <p className="mt-2 text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground">
             {duration === null
