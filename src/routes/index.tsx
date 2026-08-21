@@ -378,7 +378,8 @@ function JudgePanel() {
 
   const resetTimer = () => {
     setRunning(false);
-    setRemaining(duration ?? 0);
+    setDuration(null);
+    setRemaining(0);
     alerts.current = { ten: false, thirty: false };
     setOrangeRuleActive(false);
     setFlash(null);
