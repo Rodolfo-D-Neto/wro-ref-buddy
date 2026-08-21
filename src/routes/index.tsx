@@ -518,7 +518,8 @@ function JudgePanel() {
         <Card title="Placar (vence a menor pontuação)">
           <div className="grid gap-3 sm:grid-cols-2">
             <TeamScore
-              name="Equipe A"
+              name={teamA.name}
+              color={teamA.color}
               orange={aOrange}
               purple={aPurple}
               setOrange={setAOrange}
@@ -526,7 +527,8 @@ function JudgePanel() {
               isLeading={totalA < totalB}
             />
             <TeamScore
-              name="Equipe B"
+              name={teamB.name}
+              color={teamB.color}
               orange={bOrange}
               purple={bPurple}
               setOrange={setBOrange}
@@ -534,19 +536,60 @@ function JudgePanel() {
               isLeading={totalB < totalA}
             />
           </div>
-          <BigButton
-            tone="neutral"
-            className="mt-3 w-full"
-            onClick={() => {
-              setAOrange(0);
-              setAPurple(0);
-              setBOrange(0);
-              setBPurple(0);
-            }}
-          >
-            Zerar Placar
-          </BigButton>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <BigButton tone="success" onClick={finishMatch}>
+              Finalizar Partida
+            </BigButton>
+            <BigButton tone="neutral" onClick={resetScore}>
+              Zerar Placar
+            </BigButton>
+          </div>
         </Card>
+
+        {/* 3b. Histórico de partidas */}
+        <Card title="Histórico de Partidas" accent="purple">
+          {matches.length === 0 ? (
+            <p className="text-center text-sm text-muted-foreground">
+              Nenhuma partida registrada ainda.
+            </p>
+          ) : (
+            <ul className="max-h-80 space-y-2 overflow-y-auto pr-1">
+              {matches.map((m) => (
+                <li key={m.id} className="rounded-xl border border-border bg-secondary/30 p-3">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                    <span>Rodada {m.round}</span>
+                    <span className="ml-auto timer-digits">{m.time}</span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-sm font-bold">
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="h-3 w-3 rounded-full border border-border"
+                        style={{ backgroundColor: m.aColor }}
+                      />
+                      {m.aName}: {m.aTotal}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="h-3 w-3 rounded-full border border-border"
+                        style={{ backgroundColor: m.bColor }}
+                      />
+                      {m.bName}: {m.bTotal}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-center text-base font-black uppercase text-success">
+                    {m.winner === "empate" ? "Empate" : `Vencedor: ${m.winner}`}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {matches.length > 0 && (
+            <BigButton tone="neutral" className="mt-3 w-full" onClick={() => setMatches([])}>
+              Limpar Histórico
+            </BigButton>
+          )}
+        </Card>
+
 
         {/* 4. Sorteio de mesa */}
         <Card title="Sorteio de Mesa (Regra 6.12)" accent="orange">
