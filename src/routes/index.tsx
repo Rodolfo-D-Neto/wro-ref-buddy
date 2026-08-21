@@ -211,6 +211,7 @@ function AuxTimer({
 /* ---------------------------------------------------------------- */
 function TeamScore({
   name,
+  color,
   orange,
   purple,
   setOrange,
@@ -218,6 +219,7 @@ function TeamScore({
   isLeading,
 }: {
   name: string;
+  color: string;
   orange: number;
   purple: number;
   setOrange: (n: number) => void;
