@@ -1,24 +1,610 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Painel do Juiz | WRO Double Tennis 2026" },
+      {
+        name: "description",
+        content:
+          "Painel do juiz para WRO Double Tennis 2026: cronômetro sorteado, timers de infração, placar em tempo real e sorteio de posições.",
+      },
+      { property: "og:title", content: "Painel do Juiz | WRO Double Tennis 2026" },
+      {
+        property: "og:description",
+        content:
+          "Cronômetro, timers de regra, placar e sorteio de mesa para arbitrar partidas de WRO Double Tennis 2026.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: JudgePanel,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+/* ---------------------------------------------------------------- */
+/* Áudio: bipes curtos gerados via Web Audio API (sem arquivos)      */
+/* ---------------------------------------------------------------- */
+function useBeep() {
+  const ctxRef = useRef<AudioContext | null>(null);
+
+  return useCallback((freq = 880, duration = 0.25, times = 1) => {
+    if (typeof window === "undefined") return;
+    try {
+      const Ctx = window.AudioContext ?? (window as any).webkitAudioContext;
+      if (!Ctx) return;
+      ctxRef.current ??= new Ctx();
+      const ctx = ctxRef.current;
+      void ctx.resume();
+      for (let i = 0; i < times; i++) {
+        const start = ctx.currentTime + i * (duration + 0.1);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      }
+    } catch {
+      /* áudio bloqueado pelo navegador — silencioso */
+    }
+  }, []);
+}
+
+/** Formata segundos em MM:SS */
+function fmt(totalSeconds: number) {
+  const s = Math.max(0, Math.ceil(totalSeconds));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/* ---------------------------------------------------------------- */
+/* Componentes de UI base (sem classes de cor hardcoded)             */
+/* ---------------------------------------------------------------- */
+type BigBtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  tone?: "primary" | "success" | "danger" | "neutral" | "purple" | "info";
+  size?: "md" | "lg";
+};
+
+function BigButton({ tone = "neutral", size = "md", className = "", ...rest }: BigBtnProps) {
+  const tones: Record<string, string> = {
+    primary: "bg-primary text-primary-foreground hover:brightness-110",
+    success: "bg-success text-success-foreground hover:brightness-110",
+    danger: "bg-destructive text-destructive-foreground hover:brightness-110",
+    purple: "bg-purple text-purple-foreground hover:brightness-110",
+    info: "bg-info text-info-foreground hover:brightness-110",
+    neutral: "bg-secondary text-secondary-foreground hover:bg-accent",
+  };
+  const sizes = {
+    md: "px-4 py-3 text-base rounded-xl",
+    lg: "px-5 py-6 text-2xl rounded-2xl tracking-wide",
+  };
+  return (
+    <button
+      {...rest}
+      className={`select-none font-bold uppercase transition-all active:scale-95 disabled:opacity-40 disabled:active:scale-100 ${tones[tone]} ${sizes[size]} ${className}`}
+    />
+  );
+}
+
+function Card({
+  title,
+  children,
+  accent,
+}: {
+  title: string;
+  children: React.ReactNode;
+  accent?: "orange" | "purple" | "none";
+}) {
+  const bar =
+    accent === "orange" ? "bg-orange" : accent === "purple" ? "bg-purple" : "bg-border";
+  return (
+    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+        <span className={`h-6 w-1.5 rounded-full ${bar}`} />
+        <h2 className="text-lg font-extrabold uppercase tracking-widest text-card-foreground">
+          {title}
+        </h2>
+      </div>
+      <div className="p-4">{children}</div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Cronômetro auxiliar (regras de 5s e 10s)                          */
+/* ---------------------------------------------------------------- */
+function AuxTimer({
+  label,
+  duration,
+  tone,
+  onExpire,
+}: {
+  label: string;
+  duration: number;
+  tone: "purple" | "orange";
+  onExpire: (label: string) => void;
+}) {
+  const [remaining, setRemaining] = useState<number | null>(null);
+  const [expired, setExpired] = useState(false);
+
+  useEffect(() => {
+    if (remaining === null) return;
+    const id = window.setInterval(() => {
+      setRemaining((r) => {
+        if (r === null) return r;
+        const next = +(r - 0.1).toFixed(1);
+        if (next <= 0) {
+          window.clearInterval(id);
+          setExpired(true);
+          onExpire(label);
+          return 0;
+        }
+        return next;
+      });
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [remaining !== null, label, onExpire]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const running = remaining !== null && !expired;
+  const pct = remaining === null ? 100 : (remaining / duration) * 100;
+  const barColor = expired ? "bg-destructive" : tone === "purple" ? "bg-purple" : "bg-orange";
+
+  const reset = () => {
+    setExpired(false);
+    setRemaining(null);
+  };
+
   return (
     <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
+      className={`rounded-2xl border p-4 transition-colors ${
+        expired ? "border-destructive animate-danger" : "border-border bg-secondary/40"
+      }`}
     >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+      <div className="flex items-baseline justify-between">
+        <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </span>
+        <span className="timer-digits text-3xl font-bold">
+          {remaining === null ? `${duration}.0` : remaining.toFixed(1)}s
+        </span>
+      </div>
+
+      <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-muted">
+        <div
+          className={`h-full rounded-full transition-[width] duration-100 ease-linear ${barColor}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+
+      {expired && (
+        <p className="mt-3 text-center text-lg font-black uppercase text-destructive-foreground">
+          Infração — {label}
+        </p>
+      )}
+
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <BigButton
+          tone={tone === "purple" ? "purple" : "primary"}
+          onClick={() => {
+            setExpired(false);
+            setRemaining(duration);
+          }}
+          disabled={running}
+        >
+          Iniciar
+        </BigButton>
+        <BigButton tone="neutral" onClick={reset} disabled={remaining === null}>
+          Cancelar
+        </BigButton>
+      </div>
     </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Placar de uma equipe                                              */
+/* ---------------------------------------------------------------- */
+function TeamScore({
+  name,
+  orange,
+  purple,
+  setOrange,
+  setPurple,
+  isLeading,
+}: {
+  name: string;
+  orange: number;
+  purple: number;
+  setOrange: (n: number) => void;
+  setPurple: (n: number) => void;
+  isLeading: boolean;
+}) {
+  const total = orange * 1 + purple * -2;
+
+  const Counter = ({
+    label,
+    value,
+    onChange,
+    tone,
+    points,
+  }: {
+    label: string;
+    value: number;
+    onChange: (n: number) => void;
+    tone: "orange" | "purple";
+    points: string;
+  }) => (
+    <div className="rounded-xl border border-border bg-secondary/40 p-3">
+      <div className="flex items-center gap-2">
+        <span
+          className={`h-4 w-4 rounded-full ${tone === "orange" ? "bg-orange" : "bg-purple"}`}
+        />
+        <span className="text-sm font-bold uppercase">{label}</span>
+        <span className="ml-auto text-xs font-semibold text-muted-foreground">{points}</span>
+      </div>
+      <div className="mt-2 flex items-center gap-2">
+        <BigButton tone="neutral" onClick={() => onChange(Math.max(0, value - 1))}>
+          −
+        </BigButton>
+        <span className="timer-digits flex-1 text-center text-4xl font-black">{value}</span>
+        <BigButton tone={tone === "orange" ? "primary" : "purple"} onClick={() => onChange(value + 1)}>
+          +
+        </BigButton>
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      className={`rounded-2xl border p-3 ${
+        isLeading ? "border-success bg-success/10" : "border-border bg-card"
+      }`}
+    >
+      <h3 className="text-center text-lg font-black uppercase tracking-widest">{name}</h3>
+      <p className="timer-digits mt-1 text-center text-5xl font-black">{total}</p>
+      <p className="mb-3 text-center text-xs font-semibold uppercase text-muted-foreground">
+        {isLeading ? "Liderando (menor pontuação)" : "Pontuação total"}
+      </p>
+      <div className="space-y-2">
+        <Counter
+          label="Bolas Laranjas"
+          value={orange}
+          onChange={setOrange}
+          tone="orange"
+          points="+1 cada"
+        />
+        <Counter
+          label="Bolas Roxas"
+          value={purple}
+          onChange={setPurple}
+          tone="purple"
+          points="−2 cada"
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Sorteio de posições (Regra 6.12)                                  */
+/* ---------------------------------------------------------------- */
+type Draw = {
+  time: string;
+  oranges: ("A" | "B")[]; // 4 lançamentos
+  purpleLine: ("A" | "B")[]; // 2 lançamentos
+};
+
+const flip = (): "A" | "B" => (Math.random() < 0.5 ? "A" : "B");
+
+function makeDraw(): Draw {
+  const now = new Date();
+  return {
+    time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+    oranges: [flip(), flip(), flip(), flip()],
+    purpleLine: [flip(), flip()],
+  };
+}
+
+/* ---------------------------------------------------------------- */
+/* Painel principal                                                  */
+/* ---------------------------------------------------------------- */
+function JudgePanel() {
+  const beep = useBeep();
+
+  /* --- Cronômetro principal --- */
+  const [duration, setDuration] = useState<number | null>(null);
+  const [remaining, setRemaining] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+  const alerts = useRef({ ten: false, thirty: false });
+  const [orangeRuleActive, setOrangeRuleActive] = useState(false);
+
+  const elapsed = duration === null ? 0 : duration - remaining;
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => {
+      setRemaining((r) => {
+        const next = +(r - 0.1).toFixed(1);
+        if (next <= 0) {
+          setRunning(false);
+          beep(440, 0.5, 3);
+          return 0;
+        }
+        return next;
+      });
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [running, beep]);
+
+  // Alertas por tempo decorrido (10s e 30s de partida)
+  useEffect(() => {
+    if (duration === null) return;
+    if (!alerts.current.ten && elapsed >= 10) {
+      alerts.current.ten = true;
+      setFlash("Verificar Movimento Inicial");
+      beep(1200, 0.15, 2);
+      window.setTimeout(() => setFlash(null), 2000);
+    }
+    if (!alerts.current.thirty && elapsed >= 30) {
+      alerts.current.thirty = true;
+      setOrangeRuleActive(true);
+      beep(700, 0.2, 2);
+    }
+  }, [elapsed, duration, beep]);
+
+  const drawDuration = () => {
+    const secs = 60 + Math.floor(Math.random() * 61); // 60..120s
+    setRunning(false);
+    setDuration(secs);
+    setRemaining(secs);
+    alerts.current = { ten: false, thirty: false };
+    setOrangeRuleActive(false);
+    setFlash(null);
+  };
+
+  const resetTimer = () => {
+    setRunning(false);
+    setRemaining(duration ?? 0);
+    alerts.current = { ten: false, thirty: false };
+    setOrangeRuleActive(false);
+    setFlash(null);
+  };
+
+  /* --- Timers auxiliares --- */
+  const [auxAlert, setAuxAlert] = useState<string | null>(null);
+  const handleExpire = useCallback(
+    (label: string) => {
+      beep(300, 0.4, 3);
+      setAuxAlert(label);
+      window.setTimeout(() => setAuxAlert(null), 2500);
+    },
+    [beep],
+  );
+
+  /* --- Placar --- */
+  const [aOrange, setAOrange] = useState(0);
+  const [aPurple, setAPurple] = useState(0);
+  const [bOrange, setBOrange] = useState(0);
+  const [bPurple, setBPurple] = useState(0);
+  const totalA = aOrange - 2 * aPurple;
+  const totalB = bOrange - 2 * bPurple;
+
+  /* --- Sorteio --- */
+  const [current, setCurrent] = useState<Draw | null>(null);
+  const [history, setHistory] = useState<Draw[]>([]);
+  const generateDraw = () => {
+    setCurrent((prev) => {
+      if (prev) setHistory((h) => [prev, ...h].slice(0, 30));
+      return makeDraw();
+    });
+  };
+
+  const progress = duration ? (elapsed / duration) * 100 : 0;
+
+  return (
+    <main className="min-h-screen bg-background pb-16">
+      {/* Overlays de alerta */}
+      {flash && (
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-warning/30 animate-flash">
+          <p className="rounded-2xl bg-card px-6 py-4 text-center text-3xl font-black uppercase text-foreground shadow-2xl">
+            {flash}
+          </p>
+        </div>
+      )}
+      {auxAlert && (
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-destructive/70">
+          <p className="px-6 text-center text-4xl font-black uppercase text-destructive-foreground">
+            {auxAlert}
+          </p>
+        </div>
+      )}
+
+      {/* Cabeçalho */}
+      <header className="sticky top-0 z-40 border-b border-border bg-card/95 px-4 py-3 backdrop-blur">
+        <h1 className="text-center text-xl font-black uppercase tracking-[0.2em]">
+          Painel do Juiz
+        </h1>
+        <p className="text-center text-xs font-semibold uppercase tracking-widest text-primary">
+          WRO Double Tennis 2026
+        </p>
+      </header>
+
+      <div className="mx-auto max-w-3xl space-y-4 p-4">
+        {/* 1. Cronômetro principal */}
+        <Card title="Cronômetro da Partida" accent="orange">
+          <p className="timer-digits text-center text-7xl font-black leading-none sm:text-8xl">
+            {duration === null ? "--:--" : fmt(remaining)}
+          </p>
+          <p className="mt-2 text-center text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+            {duration === null
+              ? "Sorteie a duração da partida"
+              : `Decorrido ${fmt(elapsed)} de ${fmt(duration)}`}
+          </p>
+
+          <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-orange transition-[width] duration-100 ease-linear"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+
+          {orangeRuleActive && (
+            <p className="mt-3 rounded-xl bg-orange px-4 py-3 text-center text-lg font-black uppercase text-orange-foreground">
+              Regra das Bolas Laranjas Ativa
+            </p>
+          )}
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <BigButton
+              tone="success"
+              size="lg"
+              onClick={() => setRunning(true)}
+              disabled={duration === null || running || remaining <= 0}
+            >
+              Start
+            </BigButton>
+            <BigButton
+              tone="danger"
+              size="lg"
+              onClick={() => setRunning(false)}
+              disabled={!running}
+            >
+              Stop
+            </BigButton>
+            <BigButton tone="neutral" size="lg" onClick={resetTimer} disabled={duration === null}>
+              Reset
+            </BigButton>
+          </div>
+
+          <BigButton tone="primary" size="lg" className="mt-2 w-full" onClick={drawDuration}>
+            Sortear Duração (1:00 – 2:00)
+          </BigButton>
+        </Card>
+
+        {/* 2. Cronômetros auxiliares */}
+        <Card title="Timers de Infração" accent="purple">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <AuxTimer
+              label="Regra de Posse (5s)"
+              duration={5}
+              tone="purple"
+              onExpire={handleExpire}
+            />
+            <AuxTimer
+              label="Bolas Laranjas (10s)"
+              duration={10}
+              tone="orange"
+              onExpire={handleExpire}
+            />
+          </div>
+        </Card>
+
+        {/* 3. Placar */}
+        <Card title="Placar (vence a menor pontuação)">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <TeamScore
+              name="Equipe A"
+              orange={aOrange}
+              purple={aPurple}
+              setOrange={setAOrange}
+              setPurple={setAPurple}
+              isLeading={totalA < totalB}
+            />
+            <TeamScore
+              name="Equipe B"
+              orange={bOrange}
+              purple={bPurple}
+              setOrange={setBOrange}
+              setPurple={setBPurple}
+              isLeading={totalB < totalA}
+            />
+          </div>
+          <BigButton
+            tone="neutral"
+            className="mt-3 w-full"
+            onClick={() => {
+              setAOrange(0);
+              setAPurple(0);
+              setBOrange(0);
+              setBPurple(0);
+            }}
+          >
+            Zerar Placar
+          </BigButton>
+        </Card>
+
+        {/* 4. Sorteio de mesa */}
+        <Card title="Sorteio de Mesa (Regra 6.12)" accent="orange">
+          <BigButton tone="info" size="lg" className="w-full" onClick={generateDraw}>
+            Gerar Sorteio da Partida
+          </BigButton>
+
+          {current ? (
+            <div className="mt-4 space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                {current.oranges.map((pos, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-3 rounded-xl border border-border bg-secondary/40 p-3"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-orange text-base font-black text-orange-foreground">
+                      {i + 1}
+                    </span>
+                    <span className="text-xl font-black uppercase">Laranja {i + 1}</span>
+                    <span className="ml-auto text-2xl font-black text-primary">{pos}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {current.purpleLine.map((pos, i) => (
+                  <div
+                    key={i}
+                    className="flex items-center gap-3 rounded-xl border border-border bg-secondary/40 p-3"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-purple text-base font-black text-purple-foreground">
+                      {i + 1}
+                    </span>
+                    <span className="text-xl font-black uppercase">Roxa {i + 1}</span>
+                    <span className="ml-auto text-2xl font-black text-purple">{pos}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                Gerado às {current.time}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-4 text-center text-sm text-muted-foreground">
+              Nenhum sorteio gerado ainda.
+            </p>
+          )}
+
+          <h3 className="mt-5 text-sm font-bold uppercase tracking-widest text-muted-foreground">
+            Histórico de Configurações
+          </h3>
+          <ul className="mt-2 max-h-56 space-y-2 overflow-y-auto pr-1">
+            {history.length === 0 && (
+              <li className="text-sm text-muted-foreground">Sem sorteios anteriores.</li>
+            )}
+            {history.map((d, i) => (
+              <li
+                key={i}
+                className="flex items-center gap-2 rounded-lg border border-border bg-secondary/30 px-3 py-2 text-sm"
+              >
+                <span className="timer-digits font-bold text-muted-foreground">{d.time}</span>
+                <span className="font-bold text-primary">L: {d.oranges.join(" ")}</span>
+                <span className="ml-auto font-bold text-purple">R: {d.purpleLine.join(" ")}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+    </main>
   );
 }
