@@ -463,8 +463,8 @@ function JudgePanel() {
   const totalB = bOrange - 2 * bPurple;
 
   /* --- Equipes --- */
-  const [teamA, setTeamA] = useState<Team>({ name: "Equipe A", color: TEAM_COLORS[0] });
-  const [teamB, setTeamB] = useState<Team>({ name: "Equipe B", color: TEAM_COLORS[3] });
+  const [teamA, setTeamA] = useState<Team>({ name: "Equipe A", color: "#f97316" });
+  const [teamB, setTeamB] = useState<Team>({ name: "Equipe B", color: "#a855f7" });
 
   /* --- Histórico de partidas --- */
   const [matches, setMatches] = useState<MatchRecord[]>([]);
