@@ -426,7 +426,7 @@ function JudgePanel() {
   }, [elapsed, duration, beep]);
 
   const drawDuration = () => {
-    const secs = 60 + Math.floor(Math.random() * 61); // 60..120s
+    const secs = Math.random() < 0.5 ? 60 : 120; // apenas 1min ou 2min
     setRunning(false);
     setDuration(secs);
     setRemaining(secs);
