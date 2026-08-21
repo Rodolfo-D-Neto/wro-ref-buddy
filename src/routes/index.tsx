@@ -470,6 +470,15 @@ function JudgePanel() {
   /* --- Histórico de partidas --- */
   const [matches, setMatches] = useState<MatchRecord[]>([]);
 
+  /* --- Série melhor de 3 --- */
+  const [series, setSeries] = useState<MatchRecord[]>([]);
+  const nameA = teamA.name || "Equipe A";
+  const nameB = teamB.name || "Equipe B";
+  const winsA = series.filter((m) => m.winner === m.aName).length;
+  const winsB = series.filter((m) => m.winner === m.bName).length;
+  const seriesDecided = winsA >= 2 || winsB >= 2 || series.length >= 3;
+  const seriesChampion = winsA >= 2 ? series[0]?.aName ?? nameA : winsB >= 2 ? series[0]?.bName ?? nameB : null;
+
   const resetScore = () => {
     setAOrange(0);
     setAPurple(0);
@@ -478,27 +487,33 @@ function JudgePanel() {
   };
 
   const finishMatch = () => {
+    if (seriesDecided) return;
     const now = new Date();
-    const winner =
-      totalA === totalB ? "empate" : totalA < totalB ? teamA.name || "Equipe A" : teamB.name || "Equipe B";
-    setMatches((prev) => [
-      {
-        id: `${now.getTime()}`,
-        round: prev.length + 1,
-        time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
-        aName: teamA.name || "Equipe A",
-        aColor: teamA.color,
-        aTotal: totalA,
-        bName: teamB.name || "Equipe B",
-        bColor: teamB.color,
-        bTotal: totalB,
-        winner,
-      },
-      ...prev,
-    ]);
+    const winner = totalA === totalB ? "empate" : totalA < totalB ? nameA : nameB;
+    const record: MatchRecord = {
+      id: `${now.getTime()}`,
+      round: matches.length + 1,
+      game: series.length + 1,
+      time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+      aName: nameA,
+      aColor: teamA.color,
+      aTotal: totalA,
+      bName: nameB,
+      bColor: teamB.color,
+      bTotal: totalB,
+      winner,
+    };
+    setMatches((prev) => [record, ...prev]);
+    setSeries((prev) => [...prev, record]);
     beep(900, 0.2, 2);
     resetScore();
   };
+
+  const newSeries = () => {
+    setSeries([]);
+    resetScore();
+  };
+
 
 
   /* --- Sorteio --- */
