@@ -759,7 +759,7 @@ function JudgePanel() {
               {matches.map((m) => (
                 <li key={m.id} className="rounded-xl border border-border bg-secondary/30 p-3">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-                    <span>Rodada {m.round}</span>
+                    <span>Rodada {m.round} · Partida 0{m.game}</span>
                     <span className="ml-auto timer-digits">{m.time}</span>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2 text-sm font-bold">
