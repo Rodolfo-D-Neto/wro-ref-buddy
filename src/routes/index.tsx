@@ -299,6 +299,64 @@ function TeamScore({
 }
 
 /* ---------------------------------------------------------------- */
+/* Equipes e histórico de partidas                                   */
+/* ---------------------------------------------------------------- */
+export type Team = { name: string; color: string };
+
+export type MatchRecord = {
+  id: string;
+  round: number;
+  time: string;
+  aName: string;
+  aColor: string;
+  aTotal: number;
+  bName: string;
+  bColor: string;
+  bTotal: number;
+  winner: string;
+};
+
+const TEAM_COLORS = ["#f97316", "#22d3ee", "#22c55e", "#a855f7", "#facc15", "#ef4444"];
+
+function TeamSetup({
+  label,
+  team,
+  onChange,
+}: {
+  label: string;
+  team: Team;
+  onChange: (t: Team) => void;
+}) {
+  return (
+    <div className="rounded-2xl border border-border bg-secondary/40 p-3">
+      <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+        {label}
+      </label>
+      <input
+        value={team.name}
+        onChange={(e) => onChange({ ...team, name: e.target.value })}
+        placeholder="Nome da equipe"
+        className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-3 text-lg font-bold text-foreground outline-none focus:border-primary"
+      />
+      <div className="mt-3 flex flex-wrap gap-2">
+        {TEAM_COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            aria-label={`Cor ${c}`}
+            onClick={() => onChange({ ...team, color: c })}
+            className={`h-9 w-9 rounded-full border-2 transition-transform active:scale-95 ${
+              team.color === c ? "border-foreground scale-110" : "border-border"
+            }`}
+            style={{ backgroundColor: c }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
 /* Sorteio de posições (Regra 6.12)                                  */
 /* ---------------------------------------------------------------- */
 type Draw = {
