@@ -306,6 +306,7 @@ export type Team = { name: string; color: string };
 export type MatchRecord = {
   id: string;
   round: number;
+  game: number;
   time: string;
   aName: string;
   aColor: string;
