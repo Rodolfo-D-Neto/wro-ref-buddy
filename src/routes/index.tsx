@@ -404,6 +404,44 @@ function JudgePanel() {
   const totalA = aOrange - 2 * aPurple;
   const totalB = bOrange - 2 * bPurple;
 
+  /* --- Equipes --- */
+  const [teamA, setTeamA] = useState<Team>({ name: "Equipe A", color: TEAM_COLORS[0] });
+  const [teamB, setTeamB] = useState<Team>({ name: "Equipe B", color: TEAM_COLORS[3] });
+
+  /* --- Histórico de partidas --- */
+  const [matches, setMatches] = useState<MatchRecord[]>([]);
+
+  const resetScore = () => {
+    setAOrange(0);
+    setAPurple(0);
+    setBOrange(0);
+    setBPurple(0);
+  };
+
+  const finishMatch = () => {
+    const now = new Date();
+    const winner =
+      totalA === totalB ? "empate" : totalA < totalB ? teamA.name || "Equipe A" : teamB.name || "Equipe B";
+    setMatches((prev) => [
+      {
+        id: `${now.getTime()}`,
+        round: prev.length + 1,
+        time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+        aName: teamA.name || "Equipe A",
+        aColor: teamA.color,
+        aTotal: totalA,
+        bName: teamB.name || "Equipe B",
+        bColor: teamB.color,
+        bTotal: totalB,
+        winner,
+      },
+      ...prev,
+    ]);
+    beep(900, 0.2, 2);
+    resetScore();
+  };
+
+
   /* --- Sorteio --- */
   const [current, setCurrent] = useState<Draw | null>(null);
   const [history, setHistory] = useState<Draw[]>([]);
