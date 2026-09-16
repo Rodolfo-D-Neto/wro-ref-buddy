@@ -57,4 +57,3 @@ Auditoria (Histórico): Mantém um registro rolável de todos os sorteios gerado
 
 💻 Sobre o Desenvolvimento
 Este projeto foi construído utilizando tecnologias web padrão (HTML, CSS e JavaScript/React) para garantir que seja leve, rápido e funcional. O desenvolvimento e deploy foram acelerados com a plataforma Lovable.
-
