@@ -1,0 +1,53 @@
+:root {
+    --bg-color: #0f141e; --card-bg: #1e2333; --text-main: #ffffff;
+    --text-muted: #8b95a5; --orange: #ff7e00; --purple: #9d00ff;
+    --green: #00a859; --red: #ed1c24; --blue: #00aeef; --yellow: #ffde00;
+    --dark-gray: #333a4a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
+body { background-color: var(--bg-color); color: var(--text-main); padding: 15px; padding-bottom: 40px; }
+
+.header { text-align: center; margin-bottom: 20px; }
+.header h1 { font-size: 22px; letter-spacing: 2px; }
+.header h2 { font-size: 14px; color: var(--orange); }
+
+.section { background-color: var(--card-bg); border-radius: 12px; padding: 15px; margin-bottom: 15px; border-left: 4px solid var(--dark-gray); }
+.section-orange { border-left-color: var(--orange); }
+.section-purple { border-left-color: var(--purple); }
+.section-title { font-size: 16px; font-weight: bold; margin-bottom: 15px; text-transform: uppercase; }
+
+.team-card, .infraction-card, .score-card { background-color: var(--bg-color); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+.team-input { width: 100%; background: #111522; border: none; color: white; font-size: 18px; font-weight: bold; padding: 10px; border-radius: 6px; margin-bottom: 10px; outline: none; }
+
+.color-picker { display: flex; gap: 10px; }
+.color-circle { width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; }
+.color-circle.active { border-color: white; transform: scale(1.1); }
+.bg-orange { background: var(--orange); } .bg-blue { background: var(--blue); } .bg-green { background: var(--green); }
+.bg-purple { background: var(--purple); } .bg-yellow { background: var(--yellow); } .bg-red { background: var(--red); }
+
+.timer-display { font-size: 72px; font-weight: bold; text-align: center; margin: 10px 0; }
+.timer-subtitle { text-align: center; color: var(--text-muted); font-size: 12px; text-transform: uppercase; margin-bottom: 15px; }
+
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+button { border: none; border-radius: 8px; padding: 15px; font-size: 16px; font-weight: bold; color: white; cursor: pointer; text-transform: uppercase; }
+button:active { opacity: 0.8; transform: scale(0.98); }
+.btn-green { background-color: var(--green); } .btn-red { background-color: var(--red); }
+.btn-gray { background-color: var(--dark-gray); } .btn-orange { background-color: var(--orange); color: black; }
+.btn-purple { background-color: var(--purple); } .btn-blue { background-color: var(--blue); color: black;}
+.btn-full { width: 100%; margin-top: 10px; }
+
+.infraction-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.infraction-title { color: var(--text-muted); font-size: 12px; font-weight: bold; }
+.infraction-time { font-size: 24px; font-weight: bold; }
+.progress-bar { height: 8px; border-radius: 4px; background-color: var(--dark-gray); margin-bottom: 10px; overflow: hidden; }
+.progress-fill { height: 100%; width: 100%; transition: width 0.1s linear; }
+
+.score-total { text-align: center; font-size: 48px; font-weight: bold; margin: 10px 0; }
+.score-label { text-align: center; color: var(--text-muted); font-size: 12px; margin-bottom: 15px; }
+
+.counter-row { display: flex; justify-content: space-between; align-items: center; background-color: var(--card-bg); padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+.counter-controls { display: flex; align-items: center; gap: 15px; }
+.counter-btn { width: 40px; height: 40px; border-radius: 8px; font-size: 20px; display: flex; justify-content: center; align-items: center; }
+.counter-val { font-size: 24px; font-weight: bold; width: 30px; text-align: center; }
+
+.text-orange { color: var(--orange); } .text-purple { color: var(--purple); }

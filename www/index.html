@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Painel do Juiz - WRO 2026</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="header">
+        <h1>PAINEL DO JUIZ</h1>
+        <h2>WRO DOUBLE TENNIS 2026</h2>
+    </div>
+
+    <!-- EQUIPES -->
+    <div class="section">
+        <div class="section-title">EQUIPES</div>
+        <div class="team-card">
+            <div class="infraction-title" style="margin-bottom:5px;">EQUIPE 1</div>
+            <input type="text" class="team-input" value="Equipe A" id="nameA" oninput="app.atualizarNomes()">
+            <div class="color-picker" id="colorsA">
+                <div class="color-circle bg-orange active" onclick="app.setCor('A', 'orange', this)"></div>
+                <div class="color-circle bg-blue" onclick="app.setCor('A', 'blue', this)"></div>
+                <div class="color-circle bg-green" onclick="app.setCor('A', 'green', this)"></div>
+                <div class="color-circle bg-purple" onclick="app.setCor('A', 'purple', this)"></div>
+                <div class="color-circle bg-yellow" onclick="app.setCor('A', 'yellow', this)"></div>
+                <div class="color-circle bg-red" onclick="app.setCor('A', 'red', this)"></div>
+            </div>
+        </div>
+
+        <div class="team-card">
+            <div class="infraction-title" style="margin-bottom:5px;">EQUIPE 2</div>
+            <input type="text" class="team-input" value="Equipe B" id="nameB" oninput="app.atualizarNomes()">
+            <div class="color-picker" id="colorsB">
+                <div class="color-circle bg-orange" onclick="app.setCor('B', 'orange', this)"></div>
+                <div class="color-circle bg-blue" onclick="app.setCor('B', 'blue', this)"></div>
+                <div class="color-circle bg-green" onclick="app.setCor('B', 'green', this)"></div>
+                <div class="color-circle bg-purple active" onclick="app.setCor('B', 'purple', this)"></div>
+                <div class="color-circle bg-yellow" onclick="app.setCor('B', 'yellow', this)"></div>
+                <div class="color-circle bg-red" onclick="app.setCor('B', 'red', this)"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CRONÔMETRO -->
+    <div class="section section-orange">
+        <div class="section-title text-orange">CRONÔMETRO DA PARTIDA</div>
+        <div class="timer-display" id="mainTime">00:00</div>
+        <div class="timer-subtitle" id="mainSubtitle">SORTEIE A DURAÇÃO DA PARTIDA</div>
+        <div class="btn-grid">
+            <button class="btn-green" onclick="app.iniciarPartida()">START</button>
+            <button class="btn-red" onclick="app.pararPartida()">STOP</button>
+            <button class="btn-gray" onclick="app.resetarPartida()">RESET</button>
+        </div>
+        <button class="btn-orange btn-full" onclick="app.sortearPartida()">SORTEAR DURAÇÃO (1 OU 2 MIN)</button>
+    </div>
+
+    <!-- TIMERS DE INFRAÇÃO -->
+    <div class="section section-purple">
+        <div class="section-title text-purple">TIMERS DE INFRAÇÃO</div>
+        <div class="infraction-card">
+            <div class="infraction-header">
+                <div class="infraction-title">REGRA DE POSSE (5S)</div>
+                <div class="infraction-time" id="posseTime">5.0s</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill bg-purple" id="posseBar"></div></div>
+            <div class="btn-grid" style="grid-template-columns: 1fr 1fr;">
+                <button class="btn-purple" onclick="app.iniciarInfracao('posse')">INICIAR</button>
+                <button class="btn-gray" onclick="app.cancelarInfracao('posse')">CANCELAR</button>
+            </div>
+        </div>
+        <div class="infraction-card">
+            <div class="infraction-header">
+                <div class="infraction-title">BOLAS LARANJAS (10S)</div>
+                <div class="infraction-time" id="bolasTime">10.0s</div>
+            </div>
+            <div class="progress-bar"><div class="progress-fill bg-orange" id="bolasBar"></div></div>
+            <div class="btn-grid" style="grid-template-columns: 1fr 1fr;">
+                <button class="btn-orange" onclick="app.iniciarInfracao('bolas')">INICIAR</button>
+                <button class="btn-gray" onclick="app.cancelarInfracao('bolas')">CANCELAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PLACAR -->
+    <div class="section">
+        <div class="section-title">PLACAR (VENCE A MENOR PONTUAÇÃO)</div>
+        <div class="score-card">
+            <div class="infraction-title"><span id="lblColorA" class="text-orange">●</span> <span id="lblNameA">EQUIPE A</span></div>
+            <div class="score-total" id="scoreTotalA">0</div>
+            <div class="score-label">PONTUAÇÃO TOTAL</div>
+            <div class="counter-row">
+                <div class="infraction-title text-orange">● BOLAS LARANJAS <br><span style="color:var(--text-muted); font-size:10px;">+1 cada</span></div>
+                <div class="counter-controls">
+                    <button class="counter-btn btn-gray" onclick="app.modificarPontos('A', 'laranja', -1)">-</button>
+                    <div class="counter-val" id="valA_laranja">0</div>
+                    <button class="counter-btn btn-orange" onclick="app.modificarPontos('A', 'laranja', 1)">+</button>
+                </div>
+            </div>
+            <div class="counter-row">
+                <div class="infraction-title text-purple">● BOLAS ROXAS <br><span style="color:var(--text-muted); font-size:10px;">-2 cada</span></div>
+                <div class="counter-controls">
+                    <button class="counter-btn btn-gray" onclick="app.modificarPontos('A', 'roxa', -1)">-</button>
+                    <div class="counter-val" id="valA_roxa">0</div>
+                    <button class="counter-btn btn-purple" onclick="app.modificarPontos('A', 'roxa', 1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="score-card">
+            <div class="infraction-title"><span id="lblColorB" class="text-purple">●</span> <span id="lblNameB">EQUIPE B</span></div>
+            <div class="score-total" id="scoreTotalB">0</div>
+            <div class="score-label">PONTUAÇÃO TOTAL</div>
+            <div class="counter-row">
+                <div class="infraction-title text-orange">● BOLAS LARANJAS <br><span style="color:var(--text-muted); font-size:10px;">+1 cada</span></div>
+                <div class="counter-controls">
+                    <button class="counter-btn btn-gray" onclick="app.modificarPontos('B', 'laranja', -1)">-</button>
+                    <div class="counter-val" id="valB_laranja">0</div>
+                    <button class="counter-btn btn-orange" onclick="app.modificarPontos('B', 'laranja', 1)">+</button>
+                </div>
+            </div>
+            <div class="counter-row">
+                <div class="infraction-title text-purple">● BOLAS ROXAS <br><span style="color:var(--text-muted); font-size:10px;">-2 cada</span></div>
+                <div class="counter-controls">
+                    <button class="counter-btn btn-gray" onclick="app.modificarPontos('B', 'roxa', -1)">-</button>
+                    <div class="counter-val" id="valB_roxa">0</div>
+                    <button class="counter-btn btn-purple" onclick="app.modificarPontos('B', 'roxa', 1)">+</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-green btn-full" onclick="app.finalizarPartida()">FINALIZAR PARTIDA</button>
+        <button class="btn-gray btn-full" onclick="app.zerarPlacar()">ZERAR PLACAR</button>
+    </div>
+
+    <!-- SÉRIE E SORTEIO -->
+    <div class="section section-orange">
+        <div class="section-title text-orange">SORTEIO DE MESA (REGRA 6.12)</div>
+        <button class="btn-blue btn-full" style="padding: 20px; font-size: 20px;" onclick="app.gerarSorteioMesa()">GERAR SORTEIO DA PARTIDA</button>
+        <div id="resultadoSorteio" style="text-align:center; margin-top:15px; color:var(--text-muted);">Nenhum sorteio gerado ainda.</div>
+    </div>
+
+    <!-- NOVO: SÉRIE E HISTÓRICO -->
+    <div class="section">
+        <div class="section-title">SÉRIE — MELHOR DE 3</div>
+        <div class="score-card" style="display: flex; justify-content: space-around; text-align: center;">
+            <div>
+                <div class="infraction-title text-orange" id="lblSerieA">EQUIPE A</div>
+                <div class="score-total" id="vitoriasA">0</div>
+                <div class="score-label">VITÓRIAS</div>
+            </div>
+            <div>
+                <div class="infraction-title text-purple" id="lblSerieB">EQUIPE B</div>
+                <div class="score-total" id="vitoriasB">0</div>
+                <div class="score-label">VITÓRIAS</div>
+            </div>
+        </div>
+        <button class="btn-gray btn-full" onclick="app.novaSerie()">NOVA SÉRIE (LIMPAR HISTÓRICO)</button>
+    </div>
+
+    <div class="section section-purple">
+        <div class="section-title text-purple">HISTÓRICO DE PARTIDAS</div>
+        <div id="listaHistorico" style="color: var(--text-muted); font-size: 14px; text-align: center;">
+            Nenhuma partida registrada ainda.
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

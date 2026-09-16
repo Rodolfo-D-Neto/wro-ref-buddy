@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Wro sports</string>
+    <string name="title_activity_main">Wro sports</string>
+    <string name="package_name">wro.sports.org.br</string>
+    <string name="custom_url_scheme">wro.sports.org.br</string>
+</resources>
