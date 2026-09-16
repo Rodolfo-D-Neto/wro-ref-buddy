@@ -1,74 +1,60 @@
-# WRO Judge Pad
+WRO Ref Buddy (Judge Pad)
+A Solução Digital para Arbitragem do WRO Double Tennis 2026
 
-Atue como um desenvolvedor front-end sênior e UX/UI designer. Crie um aplicativo web de página única (SPA) que servirá como um "Painel do Juiz" para o torneio de robótica WRO Double Tennis 2026. O design deve ser mobile-first, ideal para ser usado em tablets ou smartphones na beira da mesa de competição, com alto contraste (tema escuro recomendado), fontes grandes e botões fáceis de tocar.
+O torneio de robótica WRO (World Robot Olympiad) exige precisão absoluta. No desafio Double Tennis 2026, os juízes enfrentam uma carga cognitiva imensa na beira da mesa: precisam controlar tempos de partida que variam aleatoriamente, monitorar infrações simultâneas e calcular pontuações invertidas em tempo real.
 
-A aplicação deve ser construída usando HTML, CSS e JavaScript (pode usar React ou Vanilla JS, o que for mais eficiente para um arquivo único ou ambiente de preview).
+Para resolver esse problema e garantir uma arbitragem justa e sem falhas humanas, desenvolvi o WRO Ref Buddy — um aplicativo web de página única (SPA) com design mobile-first, otimizado para uso em tablets e smartphones durante a competição.
 
-O painel deve conter as seguintes seções e lógicas específicas:
+🛠 O Design da Solução
+O ambiente de competição é agitado e exige respostas rápidas. Por isso, a interface foi projetada com foco total em UX/UI para o juiz:
 
-1. Cronômetro Principal (Match Timer):
+Alto Contraste: Tema escuro para reduzir o cansaço visual sob as luzes do evento.
 
-Sorteio de Tempo: O tempo da partida não é fixo. Crie um botão "Sortear Duração" que gera um tempo aleatório entre 60 segundos (01:00) e 120 segundos (02:00) e o exibe no display principal.
+Acessibilidade Tátil: Fontes grandes e botões gigantes projetados para toques rápidos.
 
-Controles: Botões gigantes para "START", "STOP/PAUSE" e "RESET".
+Feedback Visual: Esquema de cores alinhado ao tapete oficial do jogo (Laranja, Roxo, Verde, Azul e Vermelho para alertas críticos).
 
-Alertas Visuais Baseados no Tempo Decorrido (Progresso):
+🚀 Funcionalidades Principais
+Para lidar com a complexidade do manual de regras, o software automatiza os seguintes processos:
 
-Alerta de 10 Segundos: Quando 10 segundos de partida tiverem se passado, a tela deve piscar brevemente ou exibir um aviso: "Verificar Movimento Inicial" (regra de saída da base).
+1. Cronômetro Principal Inteligente (Match Timer)
+A duração da partida não é fixa, o que dificulta o controle manual.
 
-Alerta de 30 Segundos: Quando 30 segundos tiverem se passado, exibir um aviso fixo: "Regra das Bolas Laranjas Ativa".
+Sorteio de Tempo: Com um toque, o sistema gera e oculta um tempo aleatório entre 60 e 120 segundos.
 
-2. Cronômetros Auxiliares (Ação do Juiz): Como o juiz precisa marcar infrações simultâneas sem parar o cronômetro principal, crie dois botões de contagem regressiva paralelos:
+Controles Rápidos: Botões de fácil acesso para Start, Stop/Pause e Reset.
 
-Botão "Regra de Posse (5s)": Ao clicar, inicia uma barra de progresso ou contagem de 5 segundos. Se chegar a zero, a tela fica vermelha e apita (para a regra de operar mais de 4 bolas). Deve ter um botão de cancelar caso as bolas sejam soltas antes.
+Alertas Automatizados:
 
-Botão "Bolas Laranjas (10s)": Ao clicar, inicia uma contagem regressiva de 10 segundos com alerta visual/sonoro no final. (Para a regra de todas as bolas laranjas estarem no mesmo lado). Também deve ter opção de cancelar.
+Aos 10 segundos, a tela emite um flash visual para lembrar o juiz de verificar a "Regra de Saída da Base".
 
-3. Calculadora de Placar em Tempo Real:
+Aos 30 segundos, um aviso fixo alerta que a "Regra das Bolas Laranjas" está ativa.
 
-Duas colunas (Equipe A e Equipe B).
+2. Cronômetros de Infrações Simultâneas
+Como o juiz precisa marcar penalidades sem pausar o relógio principal da partida, o app possui cronômetros auxiliares paralelos:
 
-Para cada equipe, contadores (+ e -) para: "Bolas Laranjas" (vale +1 ponto) e "Bolas Roxas" (vale -2 pontos).
+Regra de Posse (5s): Se um robô operar mais de 4 bolas, o juiz inicia esta contagem. Ao zerar, a tela pisca em vermelho com um alerta sonoro. Pode ser cancelado se o robô soltar as bolas a tempo.
 
-O aplicativo deve calcular automaticamente a pontuação total de cada lado (lembrando que, neste jogo, vence quem tiver a pontuação total mais baixa).
+Regra das Bolas Laranjas (10s): Contagem regressiva dedicada para validar se todas as bolas laranjas estão no mesmo lado da mesa, com alerta no final.
 
-Requisitos técnicos:
+3. Calculadora de Placar em Tempo Real
+A contabilidade de pontos no Double Tennis é contra-intuitiva (vence quem tem a menor pontuação). O app resolve isso instantaneamente:
 
-O código deve ser funcional, limpo e bem comentado.
+Colunas separadas para a Equipe A e Equipe B.
 
-Use cores que remetam ao tapete do jogo: Laranja (#ff9900), Roxo (#800080), Verde, Azul e Vermelho para alertas.
+Botões de adição e subtração rápida para Bolas Laranjas (+1 ponto) e Bolas Roxas (-2 pontos).
 
-4. Sorteio de Posições (Randomizador da Regra 6.12):
+Cálculo automatizado do total de cada lado para declarar o vencedor sem necessidade de matemática mental sob pressão.
 
-Interface de Sorteio: Crie uma aba ou cartão fixo na tela chamado "Sorteio de Mesa".
+4. Randomizador de Mesa (Regra 6.12)
+Configurar a mesa antes do round exige múltiplos sorteios. O aplicativo digitalizou esse processo:
 
-Lógica de Randomização: Adicione um botão "Gerar Sorteio da Partida". Ao clicar, o sistema deve simular virtualmente o lançamento de moedas (Cara = Posição A, Coroa = Posição B).
+Algoritmo de Simetria: Simula o lançamento de moedas (Cara = Posição A, Coroa = Posição B) executando 4 lançamentos para as bolas laranjas e 2 para a linha da bola roxa.
 
-Mapeamento: O algoritmo deve executar 4 "lançamentos" independentes para as posições das bolas laranjas e 2 "lançamentos" para definir a linha da bola roxa, refletindo a simetria rotacional do campo.
+Exibição Clara: Mostra os resultados com ícones visuais para que os voluntários montem a mesa rapidamente.
 
-Exibição: Mostre o resultado atual de forma clara. Use texto grande (Ex: "Laranja 1: Posição A") ou ícones visuais laranjas e roxos para facilitar a leitura rápida.
+Auditoria (Histórico): Mantém um registro rolável de todos os sorteios gerados, com timestamp (hora e minuto exatos), garantindo transparência em caso de contestações.
 
-Histórico de Sorteios: Abaixo do resultado atual, crie uma lista rolável chamada "Histórico de Configurações". Cada vez que um novo sorteio for gerado, o resultado anterior deve ser salvo nesta lista junto com um timestamp (hora e minuto exatos da geração).
+💻 Sobre o Desenvolvimento
+Este projeto foi construído utilizando tecnologias web padrão (HTML, CSS e JavaScript/React) para garantir que seja leve, rápido e funcional. O desenvolvimento e deploy foram acelerados com a plataforma Lovable.
 
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://wro-ref-buddy.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/5ab04109-dd02-4654-ba8d-e76d79082f67).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
