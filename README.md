@@ -1,59 +1,67 @@
-WRO Ref Buddy (Judge Pad)
-A Solução Digital para Arbitragem do WRO Double Tennis 2026
+# WRO Ref Buddy (Judge Pad) 🤖⏱️
 
-O torneio de robótica WRO (World Robot Olympiad) exige precisão absoluta. No desafio Double Tennis 2026, os juízes enfrentam uma carga cognitiva imensa na beira da mesa: precisam controlar tempos de partida que variam aleatoriamente, monitorar infrações simultâneas e calcular pontuações invertidas em tempo real.
+> The digital officiating solution for the World Robot Olympiad (WRO) Double Tennis 2026.
 
-Para resolver esse problema e garantir uma arbitragem justa e sem falhas humanas, desenvolvi o WRO Ref Buddy — um aplicativo web de página única (SPA) com design mobile-first, otimizado para uso em tablets e smartphones durante a competição.
+## 🚀 The Challenge
+The WRO tournament demands absolute precision. In the Double Tennis 2026 challenge, referees face an immense cognitive load at the table: they must manage randomly varying match times, monitor simultaneous infractions, and calculate inverted scores in real-time. Manual tracking or generic timers often lead to human error under pressure.
 
-🛠 O Design da Solução
-O ambiente de competição é agitado e exige respostas rápidas. Por isso, a interface foi projetada com foco total em UX/UI para o juiz:
+## 💡 The Solution
+WRO Ref Buddy is a mobile-first Single Page Application (SPA), heavily optimized for tablet and smartphone use during live competitions. It automates rule-checking and math, allowing the referee to focus entirely on the robots.
 
-Alto Contraste: Tema escuro para reduzir o cansaço visual sob as luzes do evento.
+**UX/UI Design for the Arena:**
+*   **High Contrast:** Dark theme to reduce eye strain under bright event lights.
+*   **Tactile Accessibility:** Oversized typography and giant buttons designed for quick, blind taps.
+*   **Visual Feedback:** Color scheme strictly aligned with the official game mat (Orange, Purple, Green, Blue, and Red for critical alerts).
 
-Acessibilidade Tátil: Fontes grandes e botões gigantes projetados para toques rápidos.
+*(📸 Insert 2-3 screenshots or a GIF of the UI here)*
 
-Feedback Visual: Esquema de cores alinhado ao tapete oficial do jogo (Laranja, Roxo, Verde, Azul e Vermelho para alertas críticos).
+## ⚙️ Core Features
 
-🚀 Funcionalidades Principais
-Para lidar com a complexidade do manual de regras, o software automatiza os seguintes processos:
+### ⏱️ Smart Match Timer
+Match durations are not fixed. The system handles this complexity automatically:
+*   **Time Randomizer:** One tap generates and hides a random match time between 60 and 120 seconds.
+*   **Automated Alerts:** 
+    *   **At 10s:** Screen flashes to remind the judge to verify the "Base Exit Rule".
+    *   **At 30s:** A fixed warning alerts that the "Orange Balls Rule" is active.
 
-1. Cronômetro Principal Inteligente (Match Timer)
-A duração da partida não é fixa, o que dificulta o controle manual.
+### ⚠️ Simultaneous Infraction Timers
+Judges must track penalties without pausing the main match clock. The app features parallel auxiliary timers:
+*   **Possession Rule (5s):** If a robot handles more than 4 balls, this countdown starts. It flashes red with an audio alert at zero, but can be canceled if the robot releases the balls in time.
+*   **Orange Balls Rule (10s):** Dedicated countdown to validate if all orange balls are on the same side of the table.
 
-Sorteio de Tempo: Com um toque, o sistema gera e oculta um tempo aleatório entre 60 e 120 segundos.
+### 🧮 Real-Time Score Calculator
+Double Tennis scoring is counter-intuitive (the lowest score wins). The app resolves this instantly:
+*   Quick +/- buttons for Orange Balls (+1 point) and Purple Balls (-2 points) for Team A and Team B.
+*   Automated total calculation to declare the winner without mental math under pressure.
 
-Controles Rápidos: Botões de fácil acesso para Start, Stop/Pause e Reset.
+### 🎲 Table Randomizer (Rule 6.12)
+Setting up the table requires multiple draws. The app digitizes this process:
+*   **Symmetry Algorithm:** Simulates coin flips (Heads = Position A, Tails = Position B) executing 4 flips for orange balls and 2 for the purple ball line.
+*   **Audit Trail:** Maintains a scrollable log of all generated draws with exact timestamps, ensuring transparency in case of disputes.
 
-Alertas Automatizados:
+## 🛠️ Tech Stack
+*   **Frontend:** HTML, CSS, JavaScript/React (Accelerated via Lovable)
+*   **Mobile Container:** Capacitor & Android Studio (for offline APK deployment)
+*   **Architecture:** Offline-first SPA
 
-Aos 10 segundos, a tela emite um flash visual para lembrar o juiz de verificar a "Regra de Saída da Base".
+## 💻 How to Build and Run Locally
+To run this project or build the standalone Android APK, you need [Node.js](https://nodejs.org/) and [Android Studio](https://developer.android.com/studio) installed.
 
-Aos 30 segundos, um aviso fixo alerta que a "Regra das Bolas Laranjas" está ativa.
+```bash
+# Clone this repository
+$ git clone [https://github.com/Rodolfo-D-Neto/wro-ref-buddy.git](https://github.com/Rodolfo-D-Neto/wro-ref-buddy.git)
 
-2. Cronômetros de Infrações Simultâneas
-Como o juiz precisa marcar penalidades sem pausar o relógio principal da partida, o app possui cronômetros auxiliares paralelos:
+# Navigate into the directory
+$ cd wro-ref-buddy
 
-Regra de Posse (5s): Se um robô operar mais de 4 bolas, o juiz inicia esta contagem. Ao zerar, a tela pisca em vermelho com um alerta sonoro. Pode ser cancelado se o robô soltar as bolas a tempo.
+# Install dependencies
+$ npm install
 
-Regra das Bolas Laranjas (10s): Contagem regressiva dedicada para validar se todas as bolas laranjas estão no mesmo lado da mesa, com alerta no final.
+# Run locally in the browser
+$ npm run dev
 
-3. Calculadora de Placar em Tempo Real
-A contabilidade de pontos no Double Tennis é contra-intuitiva (vence quem tem a menor pontuação). O app resolve isso instantaneamente:
+# Sync with the Android project (Capacitor)
+$ npx cap sync android
 
-Colunas separadas para a Equipe A e Equipe B.
-
-Botões de adição e subtração rápida para Bolas Laranjas (+1 ponto) e Bolas Roxas (-2 pontos).
-
-Cálculo automatizado do total de cada lado para declarar o vencedor sem necessidade de matemática mental sob pressão.
-
-4. Randomizador de Mesa (Regra 6.12)
-Configurar a mesa antes do round exige múltiplos sorteios. O aplicativo digitalizou esse processo:
-
-Algoritmo de Simetria: Simula o lançamento de moedas (Cara = Posição A, Coroa = Posição B) executando 4 lançamentos para as bolas laranjas e 2 para a linha da bola roxa.
-
-Exibição Clara: Mostra os resultados com ícones visuais para que os voluntários montem a mesa rapidamente.
-
-Auditoria (Histórico): Mantém um registro rolável de todos os sorteios gerados, com timestamp (hora e minuto exatos), garantindo transparência em caso de contestações.
-
-💻 Sobre o Desenvolvimento
-Este projeto foi construído utilizando tecnologias web padrão (HTML, CSS e JavaScript/React) para garantir que seja leve, rápido e funcional. O desenvolvimento e deploy foram acelerados com a plataforma Lovable.
+# Open Android Studio to build the APK
+$ npx cap open android
