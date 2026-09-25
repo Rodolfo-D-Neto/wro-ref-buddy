@@ -13,7 +13,12 @@ WRO Ref Buddy is a mobile-first Single Page Application (SPA), heavily optimized
 *   **Tactile Accessibility:** Oversized typography and giant buttons designed for quick, blind taps.
 *   **Visual Feedback:** Color scheme strictly aligned with the official game mat (Orange, Purple, Green, Blue, and Red for critical alerts).
 
-*(📸 Insert 2-3 screenshots or a GIF of the UI here)*
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/a8b5760c-9bbb-48a6-ae66-c7645d76afb5" width="200" />
+  <img src="https://github.com/user-attachments/assets/66ab729b-782f-41f2-82f9-8b9d79ba59b7" width="200" />
+  <img src="https://github.com/user-attachments/assets/e6c7d664-8949-4092-a489-94ee6a263ad7" width="200" />
+  <img src="https://github.com/user-attachments/assets/1a17ae6b-9346-44bc-8937-db3104efb8f2" width="200" />
+</div>
 
 ## ⚙️ Core Features
 
